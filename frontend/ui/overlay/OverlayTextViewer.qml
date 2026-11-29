@@ -6,31 +6,22 @@ Rectangle {
     id: root
 
     property bool extended: false
-    property int dragMargin: 16
+
     readonly property int minimumWidth: 72
     readonly property int minimumHeight: 72
+
+    property int dragMargin: 16
     readonly property bool dragging: mouse.drag.active || mouseResize.drag.active
-    signal closeRequested()
 
     property color textColor: "#E2E2E2"
-    property real previousTextOpacity: 0.5
-    readonly property color previousTextColor: Qt.rgba(
-        textColor.r, textColor.g, textColor.b, previousTextOpacity
-    )
+    property int maxHistorySize: 4
+    property real previousOpacity: 0.5
+    property int previousLifetime: 3000
+    property int fadeDuration: 400
 
-    property var history: []
-    readonly property string formattedText: {
-        if (history.length === 0)
-            return ""
+    readonly property ListModel history: ListModel {}
 
-        const previous = history.slice(0, -1).join("<br>")
-        const latest = history[history.length - 1]
-        if (previous === "")
-            return latest
-
-        return `<span style="color: ${toCssRgba(previousTextColor)}">` +
-            `${previous}</span><br>${latest}`
-    }
+    signal closeRequested()
 
     clip: true
 
@@ -50,27 +41,56 @@ Rectangle {
         ? Qt.rgba(0.3, 0.3, 0.3, 1.0)
         : Qt.rgba(0.3, 0.3, 0.3, 0.0)
 
-    Text {
-        id: text
+    Column {
+        id: entries
 
         width: parent.width - (anchors.margins * 2)
-        height: Math.max(
-            parent.height - (anchors.margins * 2),
-            contentHeight
-        )
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.margins: 16
         anchors.bottom: parent.bottom
 
-        font.family: "Segoe UI"
-        font.weight: 600
-        font.pixelSize: 14
-        color: root.textColor
-        wrapMode: Text.WordWrap
-        textFormat: Text.RichText
+        Repeater {
+            model: root.history
 
-        text: root.formattedText
+            delegate: Text {
+                required property int index
+                required property string entry
+                readonly property bool isPrevious: index < root.history.count - 1
+
+                id: entryText
+
+                width: entries.width
+                text: entry
+
+                font.family: "Segoe UI"
+                font.weight: 600
+                font.pixelSize: 14
+                color: root.textColor
+                wrapMode: Text.WordWrap
+                textFormat: Text.RichText
+
+                opacity: isPrevious ? root.previousOpacity : 1
+
+                Timer {
+                    interval: root.previousLifetime
+                    running: isPrevious
+                    onTriggered: fadeOut.start()
+                }
+
+                NumberAnimation {
+                    id: fadeOut
+
+                    target: entryText
+                    property: "opacity"
+                    to: 0
+                    duration: root.fadeDuration
+                    easing.type: Easing.OutQuad
+
+                    onFinished: Qt.callLater(root.removeEntry, entryText.index)
+                }
+            }
+        }
     }
 
     MouseArea {
@@ -180,14 +200,13 @@ Rectangle {
         onClicked: root.closeRequested()
     }
 
-    function clear() {
-        root.history.clear()
+    function removeEntry(index) {
+        if (index < history.count)
+            history.remove(index)
     }
 
-    function toCssRgba(color) {
-        const channel = (value) => Math.round(value * 255)
-        return `rgba(${channel(color.r)}, ${channel(color.g)}, ` +
-            `${channel(color.b)}, ${color.a})`
+    function clear() {
+        root.history.clear()
     }
 
     Connections {
@@ -197,12 +216,14 @@ Rectangle {
         function onResultReceived(json) {
             let data = JSON.parse(json)
             let text = data.translated_text
-            if (text === root.history[root.history.length - 1])
+
+            let last = root.history.count - 1
+            if (last >= 0 && text === root.history.get(last).entry)
                 return
-            if (root.history.length > 4)
-                root.history.shift()
-            root.history.push(text)
-            root.historyChanged()
+
+            if (root.history.count >= root.maxHistorySize)
+                root.history.remove(0)
+            root.history.append({ entry: text })
         }
     }
 }
