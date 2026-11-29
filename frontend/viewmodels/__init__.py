@@ -5,11 +5,13 @@ from frontend.viewmodels.components.vm_translation import TranslationViewModel
 from frontend.viewmodels.components.vm_ocr import OcrViewModel
 from frontend.viewmodels.components.vm_preview import PreviewViewModel
 from frontend.viewmodels.components.vm_settings import SettingsViewModel
-from frontend.viewmodels.components.vm_general import GeneralViewModel
+from frontend.viewmodels.components.vm_hotkey import HotkeyViewModel
+from frontend.viewmodels.components.vm_mode import ModeViewModel
 
 
 VIEWMODELS = (
-    GeneralViewModel,
+    HotkeyViewModel,
+    ModeViewModel,
     ProcessorViewModel,
     TranslationViewModel,
     UtilsViewModel,

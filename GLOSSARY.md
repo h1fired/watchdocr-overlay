@@ -32,18 +32,34 @@ _Avoid_: Line, chunk, segment
 A workflow where one Recognition runs each time the user releases a new Selection Area.
 
 **Live mode**:
-A workflow where Recognition repeats on a fixed interval over the same Selection Area.
+A workflow where Recognition repeats on a fixed interval over the same Selection Area; it starts only after the Selection Area is released.
 _Avoid_: Realtime, continuous
+
+**Pause**:
+Stopping Live mode Recognition while keeping the Selection Area; releasing a new Selection Area or entering Live mode again ends it.
+_Avoid_: Stop, freeze
+
+**Mode Session**:
+The current mode together with the Selection Area and Pause state; decides when Recognition runs and which features each mode allows.
+_Avoid_: Mode controller, mode state
 
 ### Display
 
 **Visual Hint**:
-The drawing placed over one OCR Box: a background that hides the original text, plus the Part drawn on top.
+The drawing placed over one OCR Box: a background that hides the original text, plus the Part drawn on top; Onetime mode only.
 _Avoid_: Overlay box, label
 
 **Visual Hint Style**:
 The way Visual Hints are drawn; either **Solid** (plain dark background, default text color) or **Simple Inpaint** (background reconstructed from the surrounding image, text in the detected original color).
 _Avoid_: Theme, mode
+
+**Text Console**:
+The panel at the bottom of the overlay showing the recognized and translated text with its status; Onetime mode only.
+_Avoid_: Output box, log
+
+**Text Viewer**:
+The movable window keeping the latest recognized texts readable while the overlay is hidden; Live mode only.
+_Avoid_: Subtitle window, popup
 
 **Text Color Detection**:
 Estimating the original text color and background color of each OCR Box from the grabbed image; used only by the Simple Inpaint style.

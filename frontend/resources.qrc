@@ -41,7 +41,6 @@
     <file>ui/overlay/components/TranslationSelector.qml</file>
     <file>ui/overlay/components/TranslationSelectorButton.qml</file>
     <file>ui/overlay/components/TranslationSelectorMenu.qml</file>
-    <file>ui/overlay/components/VisualHintsToolButtonMenu.qml</file>
     <file>ui/overlay/components/settings/SettingsFieldRow.qml</file>
     <file>ui/overlay/components/settings/SettingsNavigation.qml</file>
     <file>ui/overlay/components/settings/SettingsSectionPage.qml</file>
@@ -69,6 +68,9 @@
     <file>ui/preloader/LoaderAnim.qml</file>
   </qresource>
   <qresource prefix="/qml">
+    <file>resources\icons/align_center.svg</file>
+    <file>resources\icons/align_left.svg</file>
+    <file>resources\icons/align_right.svg</file>
     <file>resources\icons/a_loading.svg</file>
     <file>resources\icons/a_loading2.svg</file>
     <file>resources\icons/close.svg</file>

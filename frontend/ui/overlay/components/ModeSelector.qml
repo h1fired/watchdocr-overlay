@@ -5,8 +5,8 @@ import "qrc:/qml/ui/common/controls"
 Rectangle {
     id: root
 
-    property string             _currentMode:   "onetime"
-    readonly property string    currentMode:    _currentMode
+    property string currentMode: "onetime"
+    signal modeRequested(string mode)
 
     ListModel {
         id: modesModel
@@ -42,8 +42,7 @@ Rectangle {
                 Layout.fillHeight: true
                 Layout.preferredWidth: implicitWidth + 12
 
-                checkable: true
-                checked: root._currentMode === model.name
+                checked: root.currentMode === model.name
 
                 background: Rectangle {
                     color: checked ? "#414141" : "transparent"
@@ -58,7 +57,7 @@ Rectangle {
                 palette.brightText : "#E7E7E7"
 
                 onClicked: {
-                    root._currentMode = model.name;
+                    root.modeRequested(model.name);
                 }
             }
         }

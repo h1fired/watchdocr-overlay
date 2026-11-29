@@ -17,17 +17,20 @@ Item {
 
         anchors.fill: parent
 
+        onSelectingChanged: {
+            if (selecting) {
+                Backend.Mode.startSelection();
+            }
+        }
+
         onBoxSelected: {
             let absoluteBox = area.relativeToAbsoluteBox(area.box);
-            Backend.Processor.onSelectionAreaBoxReleased(absoluteBox);
+            Backend.Mode.releaseSelection(absoluteBox);
         }
-    }
-
-    onBoxValidChanged: {
-        Backend.Processor.enableWorkflowManager(root.boxValid);
     }
 
     function cleanUp() {
         area.clear();
+        Backend.Mode.releaseSelection(Qt.rect(0, 0, 0, 0));
     }
 }

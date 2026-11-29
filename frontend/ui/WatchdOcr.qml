@@ -10,7 +10,8 @@ Item {
     id: root
 
     property bool controlsVisible: true
-    readonly property string mode: controlPanel.mode
+    readonly property string mode: Backend.Mode.mode
+    readonly property var unavailable: Backend.Mode.unavailable
 
     MouseArea {
         anchors.fill: parent
@@ -19,7 +20,10 @@ Item {
     OverlayScreensPreview {
         id: screensPreview
 
-        active: root.controlsVisible && controlPanel.screensPreviewActive
+        active: (
+            root.controlsVisible && controlPanel.screensPreviewActive &&
+            !root.unavailable.screens_preview
+        )
     }
 
     OverlaySelectionArea {
@@ -49,6 +53,11 @@ Item {
     OverlayVisualHints {
         id: visualHints
 
+        visible: (
+            !root.unavailable.visual_hints && root.controlsVisible &&
+            !selectionArea.loading && !selectionArea.selecting && selectionArea.boxValid
+        )
+
         anchors.fill: parent
     }
 
@@ -70,14 +79,14 @@ Item {
         OverlayTextViewer {
             id: textViewer
 
-            visible: Backend.Settings.values.text_viewer_show
+            visible: Backend.Settings.values.text_viewer_show && !root.unavailable.text_viewer
             opacity: (
                 (!controlPanel.selectionToolActive || !root.controlsVisible) &&
                 !selectionArea.selecting
             ) ? 1.0 : 0.5
 
             controlsVisible: root.controlsVisible
-            extended: root.controlsVisible && !controlPanel.selectionToolActive
+            extended: root.controlsVisible
 
             onCloseRequested: {
                 Backend.Settings.set("text_viewer_show", false);
@@ -118,7 +127,13 @@ Item {
         OverlayTextConsole {
             id: textConsole
 
+            visible: (
+                Backend.Settings.values.text_console_show && !root.unavailable.text_console &&
+                !selectionArea.selecting
+            )
             opacity: controlPanel.selectionToolActive ? 0.5 : 1.0
+
+            enableProcessingStageLoader: true
 
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
@@ -135,6 +150,13 @@ Item {
         }
     }
 
+    onModeChanged: {
+        visualHints.clear();
+        textConsole.clear();
+        textViewer.clear();
+        controlPanel.screensPreviewActive = false;
+    }
+
     Item {
         id: modeController
 
@@ -145,29 +167,8 @@ Item {
                 when: root.mode === "onetime"
 
                 PropertyChanges {
-                    target: visualHints
-                    visible: (
-                        !selectionArea.loading && !selectionArea.selecting && selectionArea.boxValid &&
-                        (!root.controlsVisible && Backend.Settings.values.visual_hints_show_as_overlay ||
-                        root.controlsVisible && Backend.Settings.values.visual_hints_show)
-                    )
-                }
-
-                PropertyChanges {
                     target: selectionArea
                     loading: Backend.Processor.recognizerStatus === 1
-                }
-
-                PropertyChanges {
-                    target: textConsole
-                    visible: !selectionArea.selecting && Backend.Settings.values.text_console_show
-                    enableProcessingStageLoader: true
-                }
-
-                PropertyChanges {
-                    target: controlPanel
-                    btnScreensPreview.enabled: true
-                    btnScreensPreview.checked: false
                 }
 
                 PropertyChanges {
@@ -180,29 +181,8 @@ Item {
                 when: root.mode === "live"
 
                 PropertyChanges {
-                    target: visualHints
-                    visible: (
-                        !selectionArea.selecting && selectionArea.boxValid &&
-                        (!root.controlsVisible && Backend.Settings.values.visual_hints_show_as_overlay ||
-                        root.controlsVisible && Backend.Settings.values.visual_hints_show)
-                    )
-                }
-
-                PropertyChanges {
                     target: selectionArea
-                    loading: true
-                }
-
-                PropertyChanges {
-                    target: textConsole
-                    visible: !selectionArea.selecting && Backend.Settings.values.text_console_show
-                    enableProcessingStageLoader: false
-                }
-
-                PropertyChanges {
-                    target: controlPanel
-                    btnScreensPreview.enabled: false
-                    btnScreensPreview.checked: false
+                    loading: !Backend.Mode.paused
                 }
 
                 PropertyChanges {
@@ -213,7 +193,7 @@ Item {
         ]
 
         function cleanUp() {
-            if (state == "onetime") {
+            if (root.mode === "onetime") {
                 selectionArea.cleanUp();
                 controlPanel.selectionToolActive = true;
                 textConsole.clear();
@@ -226,13 +206,28 @@ Item {
         target: Backend.Settings
 
         property string previousHotkey: ""
+        property string previousLivePauseHotkey: ""
 
         function onSettingsChanged() {
             let hotkey = Backend.Settings.values.overlay_toggle_hotkey;
             if (hotkey !== previousHotkey) {
-                Backend.General.changeOverlayToggleHotkey(hotkey);
+                Backend.Hotkey.changeOverlayToggleHotkey(hotkey);
                 previousHotkey = hotkey;
             }
+
+            let livePauseHotkey = Backend.Settings.values.live_pause_hotkey;
+            if (livePauseHotkey !== previousLivePauseHotkey) {
+                Backend.Hotkey.changeLivePauseHotkey(livePauseHotkey);
+                previousLivePauseHotkey = livePauseHotkey;
+            }
+        }
+    }
+
+    Connections {
+        target: Backend.Hotkey
+
+        function onLivePauseToggleRequested() {
+            Backend.Mode.togglePause();
         }
     }
 

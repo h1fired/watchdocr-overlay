@@ -12,8 +12,6 @@ Rectangle {
     property alias selectionToolActive: btnToolSelection.checked
     property alias screensPreviewActive: btnScreensPreview.checked
     property TranslationSelector translationSelector: translationSelector
-    readonly property string mode: modeSelector.currentMode
-    readonly property ControlPanelToolButton btnScreensPreview: btnScreensPreview
 
     implicitWidth: row.implicitWidth + (row.anchors.leftMargin * 2)
 
@@ -49,7 +47,7 @@ Rectangle {
         ActivityBar {
             id: activityBar
 
-            state: Backend.Processor.active ? "live" : "idle"
+            state: Backend.Mode.active ? "live" : (Backend.Mode.paused ? "paused" : "idle")
 
             Layout.fillHeight: true
             Layout.topMargin: 4
@@ -88,8 +86,31 @@ Rectangle {
 
             Layout.fillHeight: true
 
-            onCurrentModeChanged: {
-                Backend.Processor.onModeChanged(currentMode);
+            currentMode: Backend.Mode.mode
+
+            onModeRequested: (mode) => {
+                Backend.Mode.setMode(mode);
+            }
+        }
+
+        ControlPanelToolButton {
+            id: btnLivePause
+
+            Layout.fillHeight: true
+            Layout.preferredWidth: height
+
+            feature: "pause"
+
+            icon.source: Backend.Mode.paused
+                ? "qrc:/qml/resources/icons/play.svg"
+                : "qrc:/qml/resources/icons/pause.svg"
+            icon.width: 16
+            icon.height: 16
+
+            ToolTip.text: Backend.Mode.paused ? "Resume recognition" : "Pause recognition"
+
+            onClicked: {
+                Backend.Mode.togglePause();
             }
         }
 
@@ -121,6 +142,8 @@ Rectangle {
             Layout.fillHeight: true
             Layout.preferredWidth: height
 
+            feature: "screens_preview"
+
             icon.source: "qrc:/qml/resources/icons/eye.svg"
             icon.width: 20
             icon.height: 20
@@ -136,11 +159,36 @@ Rectangle {
             }
         }
 
+        HDivider {}
+
+        ControlPanelToolButton {
+            id: btnTextConsole
+
+            Layout.fillHeight: true
+            Layout.preferredWidth: height
+
+            feature: "text_console"
+            checked: Backend.Settings.values.text_console_show
+
+            icon.source: "qrc:/qml/resources/icons/visual_hint.svg"
+            icon.width: 20
+            icon.height: 20
+
+            ToolTip.text: "Toggle text console visibility"
+
+            onClicked: {
+                Backend.Settings.set("text_console_show", !checked);
+            }
+        }
+
         ControlPanelToolButton {
             id: btnTextViewer
 
             Layout.fillHeight: true
             Layout.preferredWidth: height
+
+            feature: "text_viewer"
+            checked: Backend.Settings.values.text_viewer_show
 
             icon.source: "qrc:/qml/resources/icons/text_viewer.svg"
             icon.width: 14
@@ -149,11 +197,7 @@ Rectangle {
             ToolTip.text: "Toggle text viewer visibility"
 
             onClicked: {
-                checked = !checked;
-            }
-
-            onCheckedChanged: {
-                Backend.Settings.set("text_viewer_show", checked);
+                Backend.Settings.set("text_viewer_show", !checked);
             }
         }
 
@@ -204,7 +248,6 @@ Rectangle {
 
         function onSettingsChanged() {
             btnScreensPreview.checked = Backend.Settings.values.screens_preview_enabled;
-            btnTextViewer.checked = Backend.Settings.values.text_viewer_show;
         }
     }
 

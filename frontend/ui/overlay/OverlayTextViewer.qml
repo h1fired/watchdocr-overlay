@@ -77,6 +77,11 @@ Rectangle {
                 styleColor: root.textStyle.outline_color
                 wrapMode: Text.WordWrap
                 textFormat: Text.RichText
+                horizontalAlignment: ({
+                    "left": Text.AlignLeft,
+                    "center": Text.AlignHCenter,
+                    "right": Text.AlignRight,
+                })[root.textStyle.text_align] ?? Text.AlignLeft
 
                 opacity: isPrevious ? root.previousOpacity : 1
 
