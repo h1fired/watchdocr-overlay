@@ -76,6 +76,7 @@
     <file>resources\icons/close.svg</file>
     <file>resources\icons/copy.svg</file>
     <file>resources\icons/eye.svg</file>
+    <file>resources\icons/fit_selection.svg</file>
     <file>resources\icons/fullscreen.svg</file>
     <file>resources\icons/maximize.svg</file>
     <file>resources\icons/minimize.svg</file>

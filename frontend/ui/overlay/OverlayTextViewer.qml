@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import App.Backend
 import App.Gui
 import "qrc:/qml/ui/common/controls"
@@ -9,6 +10,7 @@ Rectangle {
 
     property bool extended: false
     property bool controlsVisible: false
+    property bool fitToSelectionAvailable: false
 
     readonly property int minimumWidth: 72
     readonly property int minimumHeight: 72
@@ -26,6 +28,7 @@ Rectangle {
     readonly property ListModel history: ListModel {}
 
     signal closeRequested()
+    signal fitToSelectionRequested()
 
     clip: true
 
@@ -165,7 +168,7 @@ Rectangle {
                     expWidth = root.minimumWidth;
 
                 let maxWidth = root.parent.width - root.x - root.dragMargin;
-                expWidth = clampTo(expWidth, 0, maxWidth);
+                expWidth = root.clampTo(expWidth, 0, maxWidth);
 
                 root.width = expWidth;
             }
@@ -179,13 +182,9 @@ Rectangle {
                     expHeight = root.minimumHeight;
 
                 let maxHeight = root.parent.height - root.y - root.dragMargin;
-                expHeight = clampTo(expHeight, 0, maxHeight);
+                expHeight = root.clampTo(expHeight, 0, maxHeight);
 
                 root.height = expHeight;
-            }
-
-            function clampTo(value, min, max) {
-                return Math.min(Math.max(value, min), max);
             }
         }
     }
@@ -235,6 +234,34 @@ Rectangle {
         onClicked: Gui.showWindowPopup(styleMenu)
     }
 
+    OButton {
+        id: btnFitToSelection
+
+        visible: root.extended
+        enabled: root.fitToSelectionAvailable
+        opacity: enabled ? 1.0 : 0.4
+
+        width: 28
+        height: 28
+
+        anchors.top: parent.top
+        anchors.topMargin: 8
+        anchors.right: btnStyle.left
+
+        icon.source: "qrc:/qml/resources/icons/fit_selection.svg"
+        icon.width: 14
+        icon.height: 14
+        icon.color: "#E2E2E2"
+
+        background: Item {}
+
+        ToolTip.visible: hovered
+        ToolTip.delay: 600
+        ToolTip.text: "Fit to selection area"
+
+        onClicked: root.fitToSelectionRequested()
+    }
+
     TextViewerStyleMenu {
         id: styleMenu
 
@@ -248,6 +275,22 @@ Rectangle {
 
     function clear() {
         root.history.clear()
+    }
+
+    // One-time geometry set (no binding); rect is in parent coordinates
+    function fitTo(rect) {
+        let maxWidth = root.parent.width - root.dragMargin * 2;
+        let maxHeight = root.parent.height - root.dragMargin * 2;
+
+        root.width = clampTo(rect.width, root.minimumWidth, maxWidth);
+        root.height = clampTo(rect.height, root.minimumHeight, maxHeight);
+
+        root.x = clampTo(rect.x, root.dragMargin, root.parent.width - root.width - root.dragMargin);
+        root.y = clampTo(rect.y, root.dragMargin, root.parent.height - root.height - root.dragMargin);
+    }
+
+    function clampTo(value, min, max) {
+        return Math.min(Math.max(value, min), max);
     }
 
     Connections {

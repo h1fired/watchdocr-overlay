@@ -71,6 +71,8 @@ Item {
     }
 
     ScreenArea {
+        id: textViewerScreenArea
+
         monitor: mouseTrackedMonitor
         enableMonitorMouseTracking: textViewer.dragging
 
@@ -87,16 +89,41 @@ Item {
 
             controlsVisible: root.controlsVisible
             extended: root.controlsVisible
+            fitToSelectionAvailable: selectionArea.boxValid
 
             onCloseRequested: {
                 Backend.Settings.set("text_viewer_show", false);
             }
 
+            onFitToSelectionRequested: {
+                fitToSelection();
+            }
+
             onVisibleChanged: {
-                if (visible) {
+                if (!visible)
+                    return;
+
+                if (selectionArea.boxValid) {
+                    fitToSelection();
+                } else {
+                    width = implicitWidth;
+                    height = implicitHeight;
                     x = parent.width / 2 - width / 2;
                     y = parent.height / 2 - height / 2;
                 }
+            }
+
+            function fitToSelection() {
+                let area = selectionArea.area;
+                let box = area.box;
+
+                let center = area.mapToGlobal(box.x + box.width / 2, box.y + box.height / 2);
+                let monitor = textViewerScreenArea.monitorAt(center);
+                if (monitor !== -1)
+                    textViewerScreenArea.mouseTrackedMonitor = monitor;
+
+                let pos = area.mapToItem(textViewerScreenArea, box.x, box.y);
+                textViewer.fitTo(Qt.rect(pos.x, pos.y, box.width, box.height));
             }
         }
     }

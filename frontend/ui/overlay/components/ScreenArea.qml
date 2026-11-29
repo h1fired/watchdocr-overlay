@@ -54,26 +54,29 @@ Item {
         enabled: root.enableMonitorMouseTracking
 
         function onPositionChanged() {
-            let monitor_index = -1;
-            let pos = UtilsMouseTracker.position;
+            root.mouseTrackedMonitor = root.monitorAt(UtilsMouseTracker.position);
+        }
+    }
 
-            for (let i = 0; i < UtilsScreen.screens.length; i++) {
-                let screen = UtilsScreen.screens[i];
-                let geometry = screen.geometry;
+    function monitorAt(globalPos) {
+        let monitor_index = -1;
 
-                if (contains(geometry, pos)) {
-                    monitor_index = i;
-                }
+        for (let i = 0; i < UtilsScreen.screens.length; i++) {
+            let screen = UtilsScreen.screens[i];
+            let geometry = screen.geometry;
+
+            if (contains(geometry, globalPos)) {
+                monitor_index = i;
             }
-
-            root.mouseTrackedMonitor = monitor_index;
         }
 
-        function contains(rect, point) {
-            return point.x >= rect.x &&
-                point.x < rect.x + rect.width &&
-                point.y >= rect.y &&
-                point.y < rect.y + rect.height
-        }
+        return monitor_index;
+    }
+
+    function contains(rect, point) {
+        return point.x >= rect.x &&
+            point.x < rect.x + rect.width &&
+            point.y >= rect.y &&
+            point.y < rect.y + rect.height
     }
 }
