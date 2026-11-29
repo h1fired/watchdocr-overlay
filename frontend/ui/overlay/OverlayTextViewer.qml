@@ -1,11 +1,14 @@
 import QtQuick
 import App.Backend
+import App.Gui
 import "qrc:/qml/ui/common/controls"
+import "qrc:/qml/ui/overlay/components/textviewer"
 
 Rectangle {
     id: root
 
     property bool extended: false
+    property bool controlsVisible: false
 
     readonly property int minimumWidth: 72
     readonly property int minimumHeight: 72
@@ -13,7 +16,8 @@ Rectangle {
     property int dragMargin: 16
     readonly property bool dragging: mouse.drag.active || mouseResize.drag.active
 
-    property color textColor: "#E2E2E2"
+    readonly property var textStyle: Backend.Settings.values.text_viewer_style
+
     property int maxHistorySize: 4
     property real previousOpacity: 0.5
     property int previousLifetime: 3000
@@ -32,7 +36,9 @@ Rectangle {
     implicitHeight: 120
 
     radius: 15
-    color: Qt.rgba(0.024, 0.024, 0.024, 0.7)
+    color: root.controlsVisible
+        ? Qt.rgba(0.024, 0.024, 0.024, 0.7)
+        : Qt.alpha(root.textStyle.background_color, root.textStyle.background_opacity)
     border.width: 1
     border.color: (
         mouse.containsMouse || mouse.drag.active ||
@@ -65,8 +71,10 @@ Rectangle {
 
                 font.family: "Segoe UI"
                 font.weight: 600
-                font.pixelSize: 14
-                color: root.textColor
+                font.pixelSize: root.textStyle.font_size
+                color: root.textStyle.text_color
+                style: root.textStyle.outline_enabled ? Text.Outline : Text.Normal
+                styleColor: root.textStyle.outline_color
                 wrapMode: Text.WordWrap
                 textFormat: Text.RichText
 
@@ -198,6 +206,34 @@ Rectangle {
         background: Item {}
 
         onClicked: root.closeRequested()
+    }
+
+    OButton {
+        id: btnStyle
+
+        visible: root.extended
+
+        width: 28
+        height: 28
+
+        anchors.top: parent.top
+        anchors.topMargin: 8
+        anchors.right: btnClose.left
+
+        icon.source: "qrc:/qml/resources/icons/palette.svg"
+        icon.width: 14
+        icon.height: 14
+        icon.color: "#E2E2E2"
+
+        background: Item {}
+
+        onClicked: Gui.showWindowPopup(styleMenu)
+    }
+
+    TextViewerStyleMenu {
+        id: styleMenu
+
+        visible: false
     }
 
     function removeEntry(index) {

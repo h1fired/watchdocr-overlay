@@ -1,5 +1,6 @@
 from frontend.viewmodels.common.mvvm import QmlViewModel
 from qt.core import Property, Signal, Slot
+from qt.qml import QJSValue
 from config import settings, settings_registry
 from config.preferences import APP_OWNER, DEFAULT_GROUP
 from pydantic import ValidationError
@@ -17,12 +18,10 @@ class SettingsViewModel(QmlViewModel):
         self._restart_pending: list[str] = []
         settings_registry.listen(self._on_setting_changed)
 
-    # App Settings only, kept flat for direct use across the UI
     @Property('QVariantMap', notify=settingsChanged)
     def values(self) -> dict:
         return settings.model_dump(mode='json')
 
-    # Settings of every owner: {owner: {key: value}}
     @Property('QVariantMap', notify=settingsChanged)
     def ownerValues(self) -> dict:
         return {
@@ -32,12 +31,10 @@ class SettingsViewModel(QmlViewModel):
 
     @Property('QVariantList', constant=True)
     def sections(self) -> list:
-        # Plugins register their Settings before UI is loaded
         if self._sections is None:
             self._sections = self._build_sections()
         return self._sections
 
-    # Keys ('owner/key') changed in this session that apply after restart
     @Property('QVariantList', notify=restartPendingChanged)
     def restartPending(self) -> list:
         return self._restart_pending
@@ -46,9 +43,14 @@ class SettingsViewModel(QmlViewModel):
     def set(self, key: str, value) -> None:
         self.setValue(APP_OWNER, key, value)
 
+    @Slot(str)
+    def reset(self, key: str) -> None:
+        settings_registry.reset(APP_OWNER, [key])
+
     @Slot(str, str, 'QVariant', result=str)
     def setValue(self, owner: str, key: str, value) -> str:
-        """Returns error message, empty if value is applied."""
+        if isinstance(value, QJSValue):
+            value = value.toVariant()
         try:
             settings_registry.set(owner, key, value)
         except ValidationError as e:

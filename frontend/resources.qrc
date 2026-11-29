@@ -11,6 +11,7 @@
     <file>ui/common/controls/OComboBox.qml</file>
     <file>ui/common/controls/OMenu.qml</file>
     <file>ui/common/controls/OMenuItem.qml</file>
+    <file>ui/common/controls/OSlider.qml</file>
     <file>ui/common/controls/OSwitch.qml</file>
     <file>ui/common/controls/OText.qml</file>
     <file>ui/common/controls/OTextField.qml</file>
@@ -50,6 +51,9 @@
     <file>ui/overlay/components/settings/editors/NumberEditor.qml</file>
     <file>ui/overlay/components/settings/editors/SecretEditor.qml</file>
     <file>ui/overlay/components/settings/editors/TextEditor.qml</file>
+    <file>ui/overlay/components/textviewer/ColorPicker.qml</file>
+    <file>ui/overlay/components/textviewer/TextViewerStyleMenu.qml</file>
+    <file>ui/overlay/components/textviewer/TextViewerStylePreview.qml</file>
     <file>ui/overlay/components/visualhint/Delegate.qml</file>
     <file>ui/overlay/components/visualhint/MatrixDelegateBox.qml</file>
     <file>ui/overlay/components/visualhint/MatrixUtils.js</file>
@@ -73,6 +77,7 @@
     <file>resources\icons/fullscreen.svg</file>
     <file>resources\icons/maximize.svg</file>
     <file>resources\icons/minimize.svg</file>
+    <file>resources\icons/palette.svg</file>
     <file>resources\icons/pause.svg</file>
     <file>resources\icons/play.svg</file>
     <file>resources\icons/preferences_dots.svg</file>

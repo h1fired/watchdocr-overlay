@@ -70,13 +70,13 @@ Item {
         OverlayTextViewer {
             id: textViewer
 
-            visible: (
-                Backend.Settings.values.text_viewer_show
-            )
+            visible: Backend.Settings.values.text_viewer_show
             opacity: (
                 (!controlPanel.selectionToolActive || !root.controlsVisible) &&
                 !selectionArea.selecting
             ) ? 1.0 : 0.5
+
+            controlsVisible: root.controlsVisible
             extended: root.controlsVisible && !controlPanel.selectionToolActive
 
             onCloseRequested: {

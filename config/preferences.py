@@ -365,6 +365,18 @@ def _write_yaml_atomic(path: Path, data: dict):
         raise
 
 
+HEX_COLOR_PATTERN = r'^#[0-9A-Fa-f]{6}$'
+
+
+class TextViewerStyle(BaseModel):
+    font_size: int = Field(default=14, ge=10, le=48)
+    text_color: str = Field(default='#E2E2E2', pattern=HEX_COLOR_PATTERN)
+    outline_enabled: bool = False
+    outline_color: str = Field(default='#000000', pattern=HEX_COLOR_PATTERN)
+    background_color: str = Field(default='#060606', pattern=HEX_COLOR_PATTERN)
+    background_opacity: float = Field(default=0.7, ge=0, le=1)
+
+
 class UserSettings(SettingsModel):
     live_mode_recognition_frequency: float = Field(
         default=1,
@@ -431,6 +443,14 @@ class UserSettings(SettingsModel):
                 'simple_inpaint': 'Simple inpaint',
                 'solid': 'Solid',
             },
+        ).as_dict(),
+    )
+    text_viewer_style: TextViewerStyle = Field(
+        default_factory=TextViewerStyle,
+        json_schema_extra=SettingField(
+            label='Text viewer style',
+            modifiable=False,
+            group='Visual',
         ).as_dict(),
     )
     text_viewer_show: bool = Field(

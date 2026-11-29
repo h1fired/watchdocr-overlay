@@ -2,6 +2,7 @@ from config.preferences import (
     SettingsModel,
     SettingsRegistry,
     SettingField,
+    TextViewerStyle,
     UserSettings
 )
 from config import preferences
@@ -248,6 +249,39 @@ def test_describe_fields():
     assert fields['api_key']['type'] == 'secret'
     assert fields['api_key']['enabled_if'] == 'enabled'
     assert fields['api_key']['requires_restart'] is True
+
+
+def test_text_viewer_style_is_saved_and_loaded_back(tmp_path):
+    path = tmp_path / 'settings.yaml'
+    registry = SettingsRegistry(path)
+    settings = registry.register_app(UserSettings)
+
+    registry.set('app', 'text_viewer_style', {
+        **settings.text_viewer_style.model_dump(),
+        'font_size': 20,
+    })
+
+    reloaded = SettingsRegistry(path).register_app(UserSettings)
+    assert reloaded.text_viewer_style.font_size == 20
+
+
+def test_invalid_text_viewer_style_falls_back_to_defaults(tmp_path):
+    path = tmp_path / 'settings.yaml'
+    write_yaml(path, {'app': {'text_viewer_style': {'text_color': 'red'}}})
+
+    settings = SettingsRegistry(path).register_app(UserSettings)
+
+    assert settings.text_viewer_style == TextViewerStyle()
+
+
+def test_text_viewer_style_reset_restores_defaults(tmp_path):
+    registry = SettingsRegistry(tmp_path / 'settings.yaml')
+    settings = registry.register_app(UserSettings)
+    registry.set('app', 'text_viewer_style', {'font_size': 30})
+
+    registry.reset('app', ['text_viewer_style'])
+
+    assert settings.text_viewer_style == TextViewerStyle()
 
 
 def test_user_settings_keep_existing_flat_file_values_out(tmp_path):
