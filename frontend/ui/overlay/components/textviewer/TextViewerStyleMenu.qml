@@ -100,6 +100,76 @@ OMessageBoxFrame {
         }
     }
 
+    component AlignRow: RowLayout {
+        Layout.fillWidth: true
+        Layout.preferredHeight: root.rowHeight
+        spacing: 12
+
+        RowLabel {
+            text: "Align"
+        }
+
+        Rectangle {
+            Layout.preferredHeight: root.rowHeight
+            implicitWidth: alignButtons.implicitWidth + 6
+
+            radius: 6
+            color: "#242424"
+            border.width: 1
+            border.color: "#2C2C2C"
+
+            RowLayout {
+                id: alignButtons
+
+                anchors.fill: parent
+                anchors.margins: 3
+
+                spacing: 2
+
+                Repeater {
+                    model: [
+                        { value: "left", title: "Align left" },
+                        { value: "center", title: "Align center" },
+                        { value: "right", title: "Align right" },
+                    ]
+
+                    OButton {
+                        id: alignButton
+
+                        required property var modelData
+                        readonly property bool selected: root.style.text_align === modelData.value
+
+                        Layout.fillHeight: true
+                        Layout.preferredWidth: 34
+
+                        display: AbstractButton.IconOnly
+                        icon.source: "qrc:/qml/resources/icons/align_" + modelData.value + ".svg"
+                        icon.width: 14
+                        icon.height: 14
+                        icon.color: alignButton.selected ? "#E7E7E7"
+                            : alignButton.hovered ? "#d4d4d4" : "#8a8a8a"
+
+                        background: Rectangle {
+                            radius: 4
+                            color: alignButton.selected ? "#414141"
+                                : alignButton.hovered ? "#2C2C2C" : "transparent"
+                        }
+
+                        ToolTip.visible: hovered
+                        ToolTip.delay: 600
+                        ToolTip.text: modelData.title
+
+                        onClicked: root.apply("text_align", modelData.value)
+                    }
+                }
+            }
+        }
+
+        Item {
+            Layout.fillWidth: true
+        }
+    }
+
     component ColorRow: RowLayout {
         id: colorRow
 
@@ -275,6 +345,8 @@ OMessageBoxFrame {
                                     root.commit();
                             }
                         }
+
+                        AlignRow {}
 
                         ColorRow {
                             label: "Color"

@@ -282,6 +282,23 @@ def test_invalid_text_viewer_style_falls_back_to_defaults(tmp_path):
     assert settings.text_viewer_style == TextViewerStyle()
 
 
+def test_text_viewer_text_align_is_saved_and_invalid_one_falls_back(tmp_path):
+    path = tmp_path / 'settings.yaml'
+    registry = SettingsRegistry(path)
+    settings = registry.register_app(UserSettings)
+    assert settings.text_viewer_style.text_align == 'left'
+
+    registry.set('app', 'text_viewer_style', {
+        **settings.text_viewer_style.model_dump(),
+        'text_align': 'center',
+    })
+    assert SettingsRegistry(path).register_app(UserSettings).text_viewer_style.text_align == 'center'
+
+    with pytest.raises(ValidationError):
+        registry.set('app', 'text_viewer_style', {'text_align': 'justify'})
+    assert settings.text_viewer_style.text_align == 'center'
+
+
 def test_text_viewer_style_reset_restores_defaults(tmp_path):
     registry = SettingsRegistry(tmp_path / 'settings.yaml')
     settings = registry.register_app(UserSettings)

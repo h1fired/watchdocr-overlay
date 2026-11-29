@@ -370,6 +370,7 @@ HEX_COLOR_PATTERN = r'^#[0-9A-Fa-f]{6}$'
 
 class TextViewerStyle(BaseModel):
     font_size: int = Field(default=14, ge=10, le=48)
+    text_align: Literal['left', 'center', 'right'] = 'left'
     text_color: str = Field(default='#E2E2E2', pattern=HEX_COLOR_PATTERN)
     outline_enabled: bool = False
     outline_color: str = Field(default='#000000', pattern=HEX_COLOR_PATTERN)
