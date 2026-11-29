@@ -12,7 +12,25 @@ Rectangle {
     readonly property bool dragging: mouse.drag.active || mouseResize.drag.active
     signal closeRequested()
 
-    property var history: ([])
+    property color textColor: "#E2E2E2"
+    property real previousTextOpacity: 0.5
+    readonly property color previousTextColor: Qt.rgba(
+        textColor.r, textColor.g, textColor.b, previousTextOpacity
+    )
+
+    property var history: []
+    readonly property string formattedText: {
+        if (history.length === 0)
+            return ""
+
+        const previous = history.slice(0, -1).join("<br>")
+        const latest = history[history.length - 1]
+        if (previous === "")
+            return latest
+
+        return `<span style="color: ${toCssRgba(previousTextColor)}">` +
+            `${previous}</span><br>${latest}`
+    }
 
     clip: true
 
@@ -48,8 +66,11 @@ Rectangle {
         font.family: "Segoe UI"
         font.weight: 600
         font.pixelSize: 14
-        color: text !== "" ? "#E2E2E2" : "#060606"
+        color: root.textColor
         wrapMode: Text.WordWrap
+        textFormat: Text.RichText
+
+        text: root.formattedText
     }
 
     MouseArea {
@@ -160,7 +181,13 @@ Rectangle {
     }
 
     function clear() {
-        text.text = "";
+        root.history.clear()
+    }
+
+    function toCssRgba(color) {
+        const channel = (value) => Math.round(value * 255)
+        return `rgba(${channel(color.r)}, ${channel(color.g)}, ` +
+            `${channel(color.b)}, ${color.a})`
     }
 
     Connections {
@@ -168,8 +195,14 @@ Rectangle {
         enabled: root.visible
 
         function onResultReceived(json) {
-            let data = JSON.parse(json);
-            text.text = data.translated_text;
+            let data = JSON.parse(json)
+            let text = data.translated_text
+            if (text === root.history[root.history.length - 1])
+                return
+            if (root.history.length > 4)
+                root.history.shift()
+            root.history.push(text)
+            root.historyChanged()
         }
     }
 }
