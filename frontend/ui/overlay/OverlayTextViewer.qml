@@ -12,6 +12,8 @@ Rectangle {
     readonly property bool dragging: mouse.drag.active || mouseResize.drag.active
     signal closeRequested()
 
+    property var history: ([])
+
     clip: true
 
     x: dragMargin
