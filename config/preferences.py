@@ -413,7 +413,7 @@ class UserSettings(SettingsModel):
         default=True,
         json_schema_extra=SettingField(
             label='Show text console',
-            description='Display a text console for text interaction.',
+            description='Display a text console for text interaction. Only in One-time mode.',
             group='Visual',
         ).as_dict(),
     )
@@ -422,6 +422,7 @@ class UserSettings(SettingsModel):
         json_schema_extra=SettingField(
             label='Show visual hints',
             description='Display bounding-box hints on detected text regions.',
+            modifiable=False,
             group='Visual',
         ).as_dict(),
     )
@@ -429,7 +430,8 @@ class UserSettings(SettingsModel):
         default=False,
         json_schema_extra=SettingField(
             label='Visual hints as overlay',
-            description='Render hints even if overlay is hidden',
+            description='Render hints even if overlay is hidden.',
+            modifiable=False,
             group='Visual',
         ).as_dict(),
     )
@@ -437,7 +439,7 @@ class UserSettings(SettingsModel):
         default='simple_inpaint',
         json_schema_extra=SettingField(
             label='Visual hints style',
-            description='Solid is faster, Simple inpaint keeps original look.',
+            description='Solid is faster, Simple inpaint keeps original look. Only in One-time mode.',
             group='Visual',
             options={
                 'simple_inpaint': 'Simple inpaint',
@@ -483,6 +485,15 @@ class UserSettings(SettingsModel):
         json_schema_extra=SettingField(
             label='Overlay toggle hotkey',
             description='Trigger an overlay visibility.',
+            group='Hotkeys',
+            field_type='hotkey',
+        ).as_dict(),
+    )
+    live_pause_hotkey: str = Field(
+        default='Alt+N',
+        json_schema_extra=SettingField(
+            label='Live mode pause hotkey',
+            description='Pause or resume recognition in Live mode.',
             group='Hotkeys',
             field_type='hotkey',
         ).as_dict(),

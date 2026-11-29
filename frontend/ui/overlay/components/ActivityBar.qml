@@ -20,7 +20,21 @@ Rectangle {
             }
         },
         State {
+            name: "paused"
+
+            PropertyChanges {
+                target: root
+                color: "#3A3214"
+            }
+            PropertyChanges {
+                target: stateText
+                text: "Paused"
+                color: "#FFD866"
+            }
+        },
+        State {
             name: "idle"
+
             PropertyChanges {
                 target: root
                 color: "#2C2C2C"

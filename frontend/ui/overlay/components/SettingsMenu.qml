@@ -27,7 +27,7 @@ OMessageBoxFrame {
     border.color: "#353535"
 
     onVisibleChanged: {
-        Backend.General.blockOverlayToggleHotkey(visible);
+        Backend.Hotkey.blockHotkeys(visible);
     }
 
     // Layout computes its own implicit size, so fixed height is set on a wrapper

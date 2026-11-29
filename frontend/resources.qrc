@@ -41,7 +41,6 @@
     <file>ui/overlay/components/TranslationSelector.qml</file>
     <file>ui/overlay/components/TranslationSelectorButton.qml</file>
     <file>ui/overlay/components/TranslationSelectorMenu.qml</file>
-    <file>ui/overlay/components/VisualHintsToolButtonMenu.qml</file>
     <file>ui/overlay/components/settings/SettingsFieldRow.qml</file>
     <file>ui/overlay/components/settings/SettingsNavigation.qml</file>
     <file>ui/overlay/components/settings/SettingsSectionPage.qml</file>

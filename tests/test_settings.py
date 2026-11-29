@@ -251,6 +251,14 @@ def test_describe_fields():
     assert fields['api_key']['requires_restart'] is True
 
 
+def test_live_pause_hotkey_is_in_hotkeys_section():
+    fields = {f['key']: f for f in UserSettings.describe_fields()}
+
+    assert UserSettings().live_pause_hotkey == 'Alt+N'
+    assert fields['live_pause_hotkey']['type'] == 'hotkey'
+    assert fields['live_pause_hotkey']['group'] == 'Hotkeys'
+
+
 def test_text_viewer_style_is_saved_and_loaded_back(tmp_path):
     path = tmp_path / 'settings.yaml'
     registry = SettingsRegistry(path)

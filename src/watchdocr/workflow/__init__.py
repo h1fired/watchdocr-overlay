@@ -23,9 +23,6 @@ class WatchdOcrWorkflow:
         raise NotImplementedError
 
     def provide_context_data(self, data: dict):
-        if not self.is_active():
-            raise RuntimeError('Cannot provide context data while manager is inactive')
-
         self._processor.queue_pipeline(
             strategy=PipelineStrategy.ONLY_CONTEXT_CHANGE,
             context_data=data
