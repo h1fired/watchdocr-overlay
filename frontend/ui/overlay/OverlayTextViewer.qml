@@ -6,10 +6,21 @@ Rectangle {
     id: root
 
     property bool extended: false
-    property int dragMargin: 16
+
     readonly property int minimumWidth: 72
     readonly property int minimumHeight: 72
+
+    property int dragMargin: 16
     readonly property bool dragging: mouse.drag.active || mouseResize.drag.active
+
+    property color textColor: "#E2E2E2"
+    property int maxHistorySize: 4
+    property real previousOpacity: 0.5
+    property int previousLifetime: 3000
+    property int fadeDuration: 400
+
+    readonly property ListModel history: ListModel {}
+
     signal closeRequested()
 
     clip: true
@@ -30,24 +41,56 @@ Rectangle {
         ? Qt.rgba(0.3, 0.3, 0.3, 1.0)
         : Qt.rgba(0.3, 0.3, 0.3, 0.0)
 
-    Text {
-        id: text
+    Column {
+        id: entries
 
         width: parent.width - (anchors.margins * 2)
-        height: Math.max(
-            parent.height - (anchors.margins * 2),
-            contentHeight
-        )
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.margins: 16
         anchors.bottom: parent.bottom
 
-        font.family: "Segoe UI"
-        font.weight: 600
-        font.pixelSize: 14
-        color: text !== "" ? "#E2E2E2" : "#060606"
-        wrapMode: Text.WordWrap
+        Repeater {
+            model: root.history
+
+            delegate: Text {
+                required property int index
+                required property string entry
+                readonly property bool isPrevious: index < root.history.count - 1
+
+                id: entryText
+
+                width: entries.width
+                text: entry
+
+                font.family: "Segoe UI"
+                font.weight: 600
+                font.pixelSize: 14
+                color: root.textColor
+                wrapMode: Text.WordWrap
+                textFormat: Text.RichText
+
+                opacity: isPrevious ? root.previousOpacity : 1
+
+                Timer {
+                    interval: root.previousLifetime
+                    running: isPrevious
+                    onTriggered: fadeOut.start()
+                }
+
+                NumberAnimation {
+                    id: fadeOut
+
+                    target: entryText
+                    property: "opacity"
+                    to: 0
+                    duration: root.fadeDuration
+                    easing.type: Easing.OutQuad
+
+                    onFinished: Qt.callLater(root.removeEntry, entryText.index)
+                }
+            }
+        }
     }
 
     MouseArea {
@@ -157,8 +200,13 @@ Rectangle {
         onClicked: root.closeRequested()
     }
 
+    function removeEntry(index) {
+        if (index < history.count)
+            history.remove(index)
+    }
+
     function clear() {
-        text.text = "";
+        root.history.clear()
     }
 
     Connections {
@@ -166,8 +214,16 @@ Rectangle {
         enabled: root.visible
 
         function onResultReceived(json) {
-            let data = JSON.parse(json);
-            text.text = data.translated_text;
+            let data = JSON.parse(json)
+            let text = data.translated_text
+
+            let last = root.history.count - 1
+            if (last >= 0 && text === root.history.get(last).entry)
+                return
+
+            if (root.history.count >= root.maxHistorySize)
+                root.history.remove(0)
+            root.history.append({ entry: text })
         }
     }
 }
